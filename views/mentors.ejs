@@ -1,0 +1,21 @@
+<% layout('_layout') %>
+<section>
+  <h1>Find a Mentor</h1>
+  <form method="get" class="search">
+    <input type="text" name="q" placeholder="Search by name, org, expertise" value="<%- q %>" />
+    <button>Search</button>
+  </form>
+  <div class="cards">
+    <% mentors.forEach(m => { %>
+      <article class="card">
+        <img src="<%- m.photo_url || 'https://placehold.co/200x200' %>" alt="<%- m.name %>" />
+        <div class="card-content">
+          <h3><a href="/mentors/<%- m.id %>"><%- m.name %></a></h3>
+          <p class="muted"><%- m.title || '' %> <%= m.organization ? ' @ ' + m.organization : '' %></p>
+          <p><strong>Expertise:</strong> <%- m.expertise || '—' %></p>
+          <a class="button" href="/mentors/<%- m.id %>">View Profile</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>

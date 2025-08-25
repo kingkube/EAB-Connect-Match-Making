@@ -1,0 +1,72 @@
+<% layout('_layout') %>
+<article class="profile">
+  <img src="<%- mentor.photo_url || 'https://placehold.co/220x220' %>" alt="<%- mentor.name %>" />
+  <div>
+    <h1><%- mentor.name %></h1>
+    <p class="muted"><%- mentor.title || '' %> <%= mentor.organization ? ' @ ' + mentor.organization : '' %></p>
+    <p><%- mentor.bio || '' %></p>
+    <p><strong>Expertise:</strong> <%- mentor.expertise || '—' %></p>
+  </div>
+</article>
+
+<hr />
+<section>
+  <h2>Request a Meeting with <%- mentor.name %></h2>
+  <% if (errors && errors.length) { %>
+    <div class="alert">
+      <ul>
+        <% errors.forEach(e => { %><li><%- e.msg %></li><% }) %>
+      </ul>
+    </div>
+  <% } %>
+  <form method="post" action="/mentors/<%- mentor.id %>/request" class="form">
+    <label>Your Name<input type="text" name="name" value="<%- values.name || '' %>" required></label>
+    <label>Your Email<input type="email" name="email" value="<%- values.email || '' %>" required></label>
+    <label>Your Organization (optional)<input type="text" name="organization" value="<%- values.organization || '' %>"></label>
+    <label>Purpose / Goals<textarea name="purpose" rows="5" required><%- values.purpose || '' %></textarea></label>
+    <button type="submit">Submit Request</button>
+  </form>
+
+  <details style="margin-top:14px">
+    <summary>🔎 See top mentor matches</summary>
+    <form onsubmit="return false" class="form" id="matchForm">
+      <label>Interests (comma separated)<input type="text" id="interests" placeholder="e.g., AI, Fintech, Retail" /></label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button id="btnSuggest">Keyword Match</button>
+        <button id="btnSemantic">Semantic Match</button>
+      </div>
+    </form>
+    <div id="matchResults" class="cards" style="margin-top:10px"></div>
+  </details>
+
+  <script>
+    const out = document.getElementById('matchResults');
+    document.getElementById('btnSuggest').addEventListener('click', async () => {
+      const interests = document.getElementById('interests').value;
+      const res = await fetch('/suggest-mentors', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests })});
+      const data = await res.json();
+      render(data);
+    });
+    document.getElementById('btnSemantic').addEventListener('click', async () => {
+      const interests = document.getElementById('interests').value;
+      const res = await fetch('/suggest-mentors/semantic', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ interests })});
+      const data = await res.json();
+      if (data.error) { alert(data.error); return; }
+      render(data);
+    });
+    function render(list){
+      out.innerHTML = list.map(m => `
+        <article class="card">
+          <img src="${m.photo_url || 'https://placehold.co/200x200'}" />
+          <div class="card-content">
+            <h3>${m.name}</h3>
+            <p class="muted">${m.title || ''} ${m.organization ? ' @ ' + m.organization : ''}</p>
+            <p><strong>Expertise:</strong> ${m.expertise || '—'}</p>
+            <p><strong>Score:</strong> ${typeof m.score === 'number' ? m.score.toFixed(3) : m.score}</p>
+            <a class="button" href="/mentors/${m.id}">View Profile</a>
+          </div>
+        </article>
+      `).join('');
+    }
+  </script>
+</section>

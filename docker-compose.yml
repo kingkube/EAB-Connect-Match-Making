@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    container_name: eab-mentor-matchmaking
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - eab_data:/data
+volumes:
+  eab_data:

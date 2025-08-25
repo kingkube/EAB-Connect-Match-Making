@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title || 'EAB Mentor Matchmaking' %></title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <a href="/" class="brand">EAB Mentor Matchmaking</a>
+      <nav>
+        <a href="/mentors">Mentors</a>
+        <a href="/staff/requests">Staff</a>
+      </nav>
+    </header>
+    <main class="container">
+      <%- body %>
+    </main>
+    <footer class="container small muted">
+      Built for Entrepreneurs Across Borders — demo app.
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+<% layout('_layout') %>
+<h1>New Mentor</h1>
+<% if (errors && errors.length) { %>
+  <div class="alert">
+    <ul>
+      <% errors.forEach(e => { %><li><%- e.msg %></li><% }) %>
+    </ul>
+  </div>
+<% } %>
+<form method="post" class="form">
+  <label>Name<input type="text" name="name" value="<%- values.name || '' %>" required></label>
+  <label>Email<input type="email" name="email" value="<%- values.email || '' %>" required></label>
+  <label>Title<input type="text" name="title" value="<%- values.title || '' %>"></label>
+  <label>Organization<input type="text" name="organization" value="<%- values.organization || '' %>"></label>
+  <label>Expertise<input type="text" name="expertise" value="<%- values.expertise || '' %>"></label>
+  <label>Photo URL<input type="url" name="photo_url" value="<%- values.photo_url || '' %>"></label>
+  <label>Bio<textarea name="bio" rows="5"><%- values.bio || '' %></textarea></label>
+  <button type="submit">Create Mentor</button>
+</form>

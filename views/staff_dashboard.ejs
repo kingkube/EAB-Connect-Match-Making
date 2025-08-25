@@ -1,0 +1,49 @@
+<% layout('_layout') %>
+<h1>Staff: Meeting Requests</h1>
+<table class="table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Created</th>
+      <th>Status</th>
+      <th>Mentor</th>
+      <th>Mentee</th>
+      <th>Purpose</th>
+      <th>Actions</th>
+      <th>Links</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% requests.forEach(r => { %>
+      <tr>
+        <td><%- r.id %></td>
+        <td><%- r.created_at %></td>
+        <td><span class="badge <%- r.status %>"><%- r.status %></span></td>
+        <td><%- r.mentor_name %> (<a href="mailto:<%- r.mentor_email %>">email</a>)</td>
+        <td><%- r.mentee_name %> (<a href="mailto:<%- r.mentee_email %>">email</a>)</td>
+        <td class="purpose"><%- r.purpose %></td>
+        <td>
+          <% if (r.status === 'pending') { %>
+            <form method="post" action="/staff/requests/<%- r.id %>/approve" style="display:inline">
+              <button>Approve</button>
+            </form>
+            <form method="post" action="/staff/requests/<%- r.id %>/reject" style="display:inline">
+              <button class="danger">Reject</button>
+            </form>
+          <% } else { %>
+            —
+          <% } %>
+        </td>
+        <td>
+          <% if (r.mentor_link_token) { %>
+            <div><a href="<%- baseUrl %>/schedule/<%- r.mentor_link_token %>" target="_blank">Mentor</a></div>
+          <% } %>
+          <% if (r.mentee_link_token) { %>
+            <div><a href="<%- baseUrl %>/schedule/<%- r.mentee_link_token %>" target="_blank">Mentee</a></div>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<p class="muted small">(Staff access protected by Basic Auth. Configure STAFF_USER and STAFF_PASS in environment.)</p>

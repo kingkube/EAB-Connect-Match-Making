@@ -1,0 +1,47 @@
+<% layout('_layout') %>
+<section>
+  <h1>Schedule Your Meeting</h1>
+  <p>You’re scheduling time between:</p>
+  <ul>
+    <li><strong>Mentor:</strong> <%- mentor.name %> (<%- mentor.email %>)</li>
+    <li><strong>Mentee:</strong> <%- mentee.name %> (<%- mentee.email %>)</li>
+  </ul>
+  <div class="card">
+    <iframe src="<%- embedUrl %>" width="100%" height="700" frameborder="0"></iframe>
+  </div>
+
+  <details style="margin-top:12px">
+    <summary>🗓 Check mentor availability (beta)</summary>
+    <form onsubmit="return false" class="form" id="freebusyForm">
+      <label>Provider
+        <select id="fbProvider">
+          <option value="google">Google</option>
+          <option value="microsoft">Microsoft</option>
+        </select>
+      </label>
+      <label>From (ISO)<input id="fbFrom" type="text" placeholder="2025-08-25T09:00:00Z" /></label>
+      <label>To (ISO)<input id="fbTo" type="text" placeholder="2025-08-25T17:00:00Z" /></label>
+      <label>Email<input id="fbEmail" type="email" value="<%- mentor.email %>" /></label>
+      <button id="fbBtn">Get Free/Busy</button>
+    </form>
+    <pre id="fbOut" style="white-space:pre-wrap"></pre>
+  </details>
+
+  <form method="post" action="/schedule/<%- token %>/confirm" class="form">
+    <button type="submit">I’ve booked a time</button>
+  </form>
+
+  <script>
+    const fbBtn = document.getElementById('fbBtn');
+    const fbOut = document.getElementById('fbOut');
+    fbBtn.addEventListener('click', async () => {
+      const provider = document.getElementById('fbProvider').value;
+      const from = document.getElementById('fbFrom').value || new Date().toISOString();
+      const to = document.getElementById('fbTo').value || new Date(Date.now()+4*60*60*1000).toISOString();
+      const email = document.getElementById('fbEmail').value;
+      const res = await fetch(`/api/freebusy?provider=${provider}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      fbOut.textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</section>
